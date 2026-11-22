@@ -1,3 +1,67 @@
 body {
-    background-color: skyblue;
+    font-family: system-ui, sans-serif;
+    margin: 0;
+    background-color: #fffbea;
+    color: #333;
+}
+
+main {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+h1 {
+    color: #b7791f;
+}
+
+/* Page de connexion */
+.login form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    max-width: 320px;
+}
+
+.login input {
+    padding: 0.5rem;
+}
+
+button {
+    margin-top: 0.5rem;
+    padding: 0.6rem;
+    background-color: #d69e2e;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.erreur {
+    color: #c53030;
+    font-weight: bold;
+}
+
+/* Barre du haut de la page apiculteur */
+.barre {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    background-color: #d69e2e;
+    color: white;
+}
+
+.barre a {
+    color: white;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 0.5rem;
+    text-align: left;
 }

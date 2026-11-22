@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mes ruches - Gestion de rucher{% endblock %}
+
+{% block body %}
+<header class="barre">
+    <span>Connecté : {{ app.user.email }}</span>
+    <a href="{{ path('app_logout') }}">Se déconnecter</a>
+</header>
+
+<main>
+    <h1>Mes ruches</h1>
+
+    {# La carte OpenStreetMap viendra ici à l'étape suivante #}
+
+    {% if ruches is empty %}
+        <p>Vous n'avez pas encore de ruche.</p>
+    {% else %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Latitude</th>
+                    <th>Longitude</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ruche in ruches %}
+                    <tr>
+                        <td>{{ ruche.nom }}</td>
+                        <td>{{ ruche.latitude }}</td>
+                        <td>{{ ruche.longitude }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+</main>
+{% endblock %}
