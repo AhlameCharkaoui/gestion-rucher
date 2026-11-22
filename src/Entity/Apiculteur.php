@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\ApiculteurRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
@@ -30,6 +32,24 @@ class Apiculteur implements UserInterface, PasswordAuthenticatedUserInterface
      */
     #[ORM\Column]
     private ?string $password = null;
+     /**
+     * @var Collection<int, Ruche>
+     */
+    #[ORM\OneToMany(targetEntity: Ruche::class, mappedBy: 'apiculteur', orphanRemoval: true)]
+    private Collection $ruches;
+
+    public function __construct()
+    {
+        $this->ruches = new ArrayCollection();
+    }
+
+    /**
+     * @return Collection<int, Ruche>
+     */
+    public function getRuches(): Collection
+    {
+        return $this->ruches;
+    }
 
     public function getId(): ?int
     {
