@@ -1,5 +1,8 @@
 twig:
     file_name_pattern: '*.twig'
+    # Les dates sont enregistrées en UTC et affichées à l'heure française
+    date:
+        timezone: Europe/Paris
 
 when@test:
     twig:

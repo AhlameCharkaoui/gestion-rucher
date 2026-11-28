@@ -6,6 +6,7 @@ use App\Repository\RucheRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: RucheRepository::class)]
 class Ruche
@@ -16,12 +17,20 @@ class Ruche
     private ?int $id = null;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: 'Le nom de la ruche est obligatoire.')]
+    #[Assert\Length(max: 100, maxMessage: 'Le nom ne doit pas dépasser {{ limit }} caractères.')]
     private ?string $nom = null;
 
+    // Latitude : entre -90 (pôle Sud) et 90 (pôle Nord)
     #[ORM\Column]
+    #[Assert\NotNull(message: 'La latitude est obligatoire.')]
+    #[Assert\Range(min: -90, max: 90, notInRangeMessage: 'La latitude doit être entre {{ min }} et {{ max }}.')]
     private ?float $latitude = null;
 
+    // Longitude : entre -180 et 180
     #[ORM\Column]
+    #[Assert\NotNull(message: 'La longitude est obligatoire.')]
+    #[Assert\Range(min: -180, max: 180, notInRangeMessage: 'La longitude doit être entre {{ min }} et {{ max }}.')]
     private ?float $longitude = null;
 
     #[ORM\ManyToOne(inversedBy: 'ruches')]
@@ -60,7 +69,7 @@ class Ruche
         return $this->nom;
     }
 
-    public function setNom(string $nom): static
+    public function setNom(?string $nom): static
     {
         $this->nom = $nom;
 
@@ -72,7 +81,7 @@ class Ruche
         return $this->latitude;
     }
 
-    public function setLatitude(float $latitude): static
+    public function setLatitude(?float $latitude): static
     {
         $this->latitude = $latitude;
 
@@ -84,7 +93,7 @@ class Ruche
         return $this->longitude;
     }
 
-    public function setLongitude(float $longitude): static
+    public function setLongitude(?float $longitude): static
     {
         $this->longitude = $longitude;
 

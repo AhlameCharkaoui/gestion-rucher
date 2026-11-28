@@ -32,6 +32,13 @@ class Apiculteur implements UserInterface, PasswordAuthenticatedUserInterface
      */
     #[ORM\Column]
     private ?string $password = null;
+
+    // Prénom et nom affichés dans l'application (à la place de l'email)
+    #[ORM\Column(length: 50, options: ['default' => ''])]
+    private string $prenom = '';
+
+    #[ORM\Column(length: 50, options: ['default' => ''])]
+    private string $nom = '';
      /**
      * @var Collection<int, Ruche>
      */
@@ -54,6 +61,36 @@ class Apiculteur implements UserInterface, PasswordAuthenticatedUserInterface
     public function getId(): ?int
     {
         return $this->id;
+    }
+
+    public function getPrenom(): string
+    {
+        return $this->prenom;
+    }
+
+    public function setPrenom(string $prenom): static
+    {
+        $this->prenom = $prenom;
+
+        return $this;
+    }
+
+    public function getNom(): string
+    {
+        return $this->nom;
+    }
+
+    public function setNom(string $nom): static
+    {
+        $this->nom = $nom;
+
+        return $this;
+    }
+
+    /** « Ahlame Charkaoui » : prénom + nom, utilisé dans les pages */
+    public function getNomComplet(): string
+    {
+        return trim($this->prenom.' '.$this->nom);
     }
 
     public function getEmail(): ?string

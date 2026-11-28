@@ -1,0 +1,52 @@
+{# Contenu de la boîte de dialogue d'une ruche (sujet 8.3).
+   Le « _ » au début du nom = ce n'est pas une page complète, juste un morceau. #}
+<div class="entete-dialogue">
+    {# En haut à gauche : bouton « production » (les récoltes, sujet 8.6, à venir) #}
+    <button type="button" class="secondaire" disabled title="Disponible à la prochaine étape">📊 Production</button>
+    <h2>{{ ruche.nom }}</h2>
+    {# En haut à droite : fermer #}
+    <button type="button" class="bouton-fermer" data-action="fermer" aria-label="Fermer">✕</button>
+</div>
+
+{# Zone de saisie d'une nouvelle intervention, en haut de la liste (sujet 8.4).
+   Cachée (hidden) tant qu'on n'a pas cliqué sur « Ajouter une intervention ». #}
+<form class="nouvelle-intervention" action="{{ path('app_ruche_intervention_ajouter', {id: ruche.id}) }}"
+      {% if not erreur %}hidden{% endif %}>
+    {% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
+    <textarea name="texte" rows="3" maxlength="2000" placeholder="Décrivez l'intervention…"></textarea>
+    <input type="hidden" name="_token" value="{{ csrf_token('intervention' ~ ruche.id) }}">
+    <div class="boutons">
+        <button type="button" class="secondaire" data-action="annuler">Annuler</button>
+        <button type="submit">Enregistrer</button>
+    </div>
+</form>
+
+{% if interventions|length == 0 %}
+    <p class="aide">Aucune intervention pour cette ruche.</p>
+{% else %}
+    <ul class="liste-interventions">
+        {% for intervention in interventions %}
+            <li>
+                <time>{{ intervention.date|date('d/m/Y à H:i') }}</time>
+                {# nl2br : garde les retours à la ligne. Le texte reste échappé (pas de XSS). #}
+                <p>{{ intervention.texte|nl2br }}</p>
+            </li>
+        {% endfor %}
+    </ul>
+{% endif %}
+
+{# Pagination : 10 interventions par page #}
+{% if nbPages > 1 %}
+    <nav class="pagination">
+        <button type="button" class="secondaire" data-page="{{ page - 1 }}" {% if page <= 1 %}disabled{% endif %}>‹ Plus récentes</button>
+        <span>Page {{ page }} / {{ nbPages }}</span>
+        <button type="button" class="secondaire" data-page="{{ page + 1 }}" {% if page >= nbPages %}disabled{% endif %}>Plus anciennes ›</button>
+    </nav>
+{% endif %}
+
+<div class="bas-dialogue">
+    <button type="button" data-action="ajouter">+ Ajouter une intervention</button>
+</div>
+
+{# Adresse pour recharger la liste (utilisée par le JavaScript de la page) #}
+<span hidden data-url-liste="{{ path('app_ruche_interventions', {id: ruche.id}) }}"></span>

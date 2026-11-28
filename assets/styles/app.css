@@ -1,67 +1,368 @@
+/* ===== Couleurs du site (variables CSS, réutilisées partout) ===== */
+:root {
+    --miel: #e0a526;
+    --miel-fonce: #b7791f;
+    --creme: #fffbea;
+    --texte: #3a3226;
+    --gris: #6b6358;
+    --rouge: #c53030;
+    --vert: #276749;
+}
+
+* {
+    box-sizing: border-box;
+}
+
 body {
-    font-family: system-ui, sans-serif;
+    font-family: system-ui, "Segoe UI", sans-serif;
     margin: 0;
-    background-color: #fffbea;
-    color: #333;
+    background-color: var(--creme);
+    color: var(--texte);
+}
+
+h1, h2 {
+    color: var(--miel-fonce);
+}
+
+button {
+    padding: 0.65rem 1.1rem;
+    background-color: var(--miel);
+    color: white;
+    font-weight: 600;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+button:hover {
+    background-color: var(--miel-fonce);
+}
+
+button.secondaire {
+    background-color: #a0aec0;
+}
+
+input {
+    padding: 0.6rem;
+    border: 1px solid #d6cfc2;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+input:focus {
+    outline: 2px solid var(--miel);
+    border-color: var(--miel);
+}
+
+.erreur {
+    color: var(--rouge);
+    font-weight: bold;
+}
+
+.succes {
+    color: var(--vert);
+    font-weight: bold;
+}
+
+/* ===== Page de connexion ===== */
+/* Photo floue en fond + carte centrée (flexbox : centre horizontalement ET verticalement) */
+.page-connexion {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;      /* centre vertical */
+    justify-content: center;  /* centre horizontal */
+    padding: 1rem;
+    background: linear-gradient(rgba(58, 50, 38, 0.45), rgba(58, 50, 38, 0.45)),
+                url('../images/ruche-fleurs.jpg') center / cover no-repeat;
+}
+
+.carte-connexion {
+    display: flex;
+    width: min(100%, 820px);
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.photo-connexion {
+    width: 45%;
+    object-fit: cover;
+}
+
+.contenu-connexion {
+    flex: 1;
+    padding: 2.5rem 2rem;
+}
+
+.contenu-connexion h1 {
+    margin-top: 0;
+}
+
+.sous-titre {
+    color: var(--gris);
+    margin-top: -0.5rem;
+}
+
+.contenu-connexion form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.contenu-connexion button {
+    margin-top: 1rem;
+}
+
+/* Sur téléphone : on cache la photo de côté */
+@media (max-width: 640px) {
+    .photo-connexion {
+        display: none;
+    }
+}
+
+/* ===== Page apiculteur ===== */
+.barre {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1.5rem;
+    background-color: var(--texte);
+    color: white;
+}
+
+.barre .logo {
+    font-weight: 700;
+    color: var(--miel);
+}
+
+.barre a {
+    color: var(--miel);
+    margin-left: 1rem;
+}
+
+/* Bandeau photo avec un dégradé sombre pour que le texte reste lisible */
+.bandeau {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    min-height: 220px;
+    padding: 1.5rem max(1rem, calc((100% - 900px) / 2));
+    background-size: cover;
+    background-position: center;
+}
+
+.bandeau::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.6));
+}
+
+.bandeau > * {
+    position: relative; /* au-dessus du dégradé */
+}
+
+.bandeau h1 {
+    color: white;
+    margin: 0;
+    font-size: 2.2rem;
+}
+
+.bandeau p {
+    color: #f5e9c8;
+    margin: 0.25rem 0 0;
 }
 
 main {
     max-width: 900px;
-    margin: 2rem auto;
+    margin: 1.5rem auto;
     padding: 0 1rem;
 }
 
-h1 {
-    color: #b7791f;
+#carte {
+    height: 420px;
+    border-radius: 10px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
 }
 
-/* Page de connexion */
-.login form {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    max-width: 320px;
-}
-
-.login input {
-    padding: 0.5rem;
-}
-
-button {
-    margin-top: 0.5rem;
-    padding: 0.6rem;
-    background-color: #d69e2e;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-}
-
-.erreur {
-    color: #c53030;
-    font-weight: bold;
-}
-
-/* Barre du haut de la page apiculteur */
-.barre {
-    display: flex;
-    justify-content: space-between;
-    padding: 0.75rem 1rem;
-    background-color: #d69e2e;
-    color: white;
-}
-
-.barre a {
-    color: white;
+.aide {
+    font-size: 0.9rem;
+    color: var(--gris);
 }
 
 table {
     border-collapse: collapse;
     width: 100%;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+th {
+    background-color: var(--miel);
+    color: white;
 }
 
 th, td {
-    border: 1px solid #ddd;
-    padding: 0.5rem;
+    padding: 0.7rem;
     text-align: left;
+    border-bottom: 1px solid #f0e8d8;
+}
+
+/* Aucune ruche : photo + message */
+.vide {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    background: white;
+    padding: 1rem;
+    border-radius: 10px;
+}
+
+.vide img {
+    width: 200px;
+    border-radius: 8px;
+}
+
+/* ===== Boîte de dialogue d'ajout de ruche ===== */
+dialog {
+    border: none;
+    border-radius: 12px;
+    padding: 0 1.5rem 1.5rem;
+    width: min(90vw, 400px);
+    overflow: hidden;
+}
+
+dialog::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.photo-dialogue {
+    display: block;
+    width: calc(100% + 3rem);
+    height: 120px;
+    margin: 0 -1.5rem;
+    object-fit: cover;
+}
+
+dialog form > div {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0.75rem;
+}
+
+dialog ul {
+    color: var(--rouge);
+    margin: 0.25rem 0;
+    padding-left: 1rem;
+}
+
+.boutons {
+    flex-direction: row !important;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+/* ===== Boîte de dialogue d'une ruche (interventions) ===== */
+dialog.grand {
+    width: min(94vw, 600px);
+    padding: 1.25rem 1.5rem;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.entete-dialogue {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.entete-dialogue h2 {
+    margin: 0;
+    text-align: center;
+    flex: 1;
+}
+
+.bouton-fermer,
+.bouton-icone {
+    background: none;
+    color: var(--gris);
+    font-size: 1.2rem;
+    padding: 0.25rem 0.5rem;
+}
+
+.bouton-fermer:hover,
+.bouton-icone:hover {
+    background: #f3ede1;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.nouvelle-intervention {
+    margin: 1rem 0;
+    padding: 0.75rem;
+    background: var(--creme);
+    border-radius: 8px;
+}
+
+.nouvelle-intervention textarea {
+    width: 100%;
+    padding: 0.6rem;
+    border: 1px solid #d6cfc2;
+    border-radius: 6px;
+    font: inherit;
+    resize: vertical;
+}
+
+.nouvelle-intervention .boutons {
+    display: flex;
+    margin-top: 0.5rem;
+}
+
+.liste-interventions {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0;
+}
+
+.liste-interventions li {
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #f0e8d8;
+}
+
+.liste-interventions time {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--miel-fonce);
+}
+
+.liste-interventions p {
+    margin: 0.25rem 0 0;
+}
+
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.bas-dialogue {
+    margin-top: 1rem;
+    text-align: center;
+}
+
+td form {
+    margin: 0;
 }

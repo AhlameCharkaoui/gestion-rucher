@@ -3,29 +3,37 @@
 {% block title %}Connexion - Gestion de rucher{% endblock %}
 
 {% block body %}
-<main class="login">
-    <h1>Gestion de rucher</h1>
-    <h2>Connexion apiculteur</h2>
+{# Toute la page : photo en fond, carte de connexion au centre #}
+<div class="page-connexion">
+    <main class="carte-connexion">
+        <img class="photo-connexion" src="{{ asset('images/ruche-chalet.jpg') }}"
+             alt="Ruche en bois entourée de fleurs et d'abeilles">
 
-    {# Message d'erreur si l'email ou le mot de passe est faux #}
-    {% if error %}
-        <p class="erreur">Email ou mot de passe incorrect.</p>
-    {% endif %}
+        <div class="contenu-connexion">
+            <h1>🐝 Gestion de rucher</h1>
+            <p class="sous-titre">Connectez-vous pour retrouver vos ruches</p>
 
-    <form method="post" action="{{ path('app_login') }}">
-        <label for="username">Email</label>
-        <input type="email" id="username" name="_username" value="{{ last_username }}"
-               autocomplete="email" required autofocus>
+            {# Message d'erreur si l'email ou le mot de passe est faux #}
+            {% if error %}
+                <p class="erreur">Email ou mot de passe incorrect.</p>
+            {% endif %}
 
-        <label for="password">Mot de passe</label>
-        <input type="password" id="password" name="_password"
-               autocomplete="current-password" required>
+            <form method="post" action="{{ path('app_login') }}">
+                <label for="username">Email</label>
+                <input type="email" id="username" name="_username" value="{{ last_username }}"
+                       autocomplete="email" required autofocus>
 
-        {# Jeton anti-CSRF : empêche un autre site d'envoyer ce formulaire à ta place #}
-        <input type="hidden" name="_csrf_token" data-controller="csrf-protection"
-               value="{{ csrf_token('authenticate') }}">
+                <label for="password">Mot de passe</label>
+                <input type="password" id="password" name="_password"
+                       autocomplete="current-password" required>
 
-        <button type="submit">Se connecter</button>
-    </form>
-</main>
+                {# Jeton anti-CSRF : empêche un autre site d'envoyer ce formulaire à ta place #}
+                <input type="hidden" name="_csrf_token" data-controller="csrf-protection"
+                       value="{{ csrf_token('authenticate') }}">
+
+                <button type="submit">Se connecter</button>
+            </form>
+        </div>
+    </main>
+</div>
 {% endblock %}

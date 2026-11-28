@@ -1,6 +1,8 @@
 when@dev:
     web_profiler:
-        toolbar: true
+        # Barre de débogage Symfony en bas des pages : désactivée pour garder un rendu propre.
+        # Remettre « true » pour la réafficher pendant le développement.
+        toolbar: false
 
     framework:
         profiler: true

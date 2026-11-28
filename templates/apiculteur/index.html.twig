@@ -2,38 +2,220 @@
 
 {% block title %}Mes ruches - Gestion de rucher{% endblock %}
 
+{% block stylesheets %}
+    {{ parent() }}
+    {# Leaflet : bibliothèque JavaScript pour afficher une carte OpenStreetMap.
+       « integrity » vérifie que le fichier téléchargé n'a pas été modifié. #}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    {# Recharge complètement cette page (au lieu de Turbo) pour que la carte s'initialise bien #}
+    <meta name="turbo-visit-control" content="reload">
+{% endblock %}
+
 {% block body %}
 <header class="barre">
-    <span>Connecté : {{ app.user.email }}</span>
-    <a href="{{ path('app_logout') }}">Se déconnecter</a>
+    <span class="logo">🐝 Gestion de rucher</span>
+    <span>
+        {# Prénom + nom ; l'email seulement si le nom n'est pas encore rempli #}
+        👤 {{ app.user.nomComplet ?: app.user.email }}
+        <a href="{{ path('app_logout') }}">Se déconnecter</a>
+    </span>
 </header>
 
+{# Bandeau photo en haut de la page #}
+<section class="bandeau" style="background-image: url('{{ asset('images/ruche-jardin.jpg') }}')">
+    <div class="bandeau-texte">
+        <h1>Mes ruches</h1>
+        <p>{{ ruches|length }} ruche{{ ruches|length > 1 ? 's' : '' }} dans votre rucher</p>
+    </div>
+    {# Bouton « add ruche » en haut de la page (sujet 8.2) #}
+    <button type="button" id="bouton-ajouter" title="Ajouter une ruche">+ Ajouter une ruche</button>
+</section>
+
 <main>
-    <h1>Mes ruches</h1>
+    {% for message in app.flashes('succes') %}
+        <p class="succes">{{ message }}</p>
+    {% endfor %}
 
-    {# La carte OpenStreetMap viendra ici à l'étape suivante #}
+    {# La carte. Les ruches sont passées au JavaScript en JSON dans un attribut data-,
+       échappé par Twig : pas de risque d'injection de code. #}
+    <div id="carte"
+         data-ruches="{{ ruches|map(r => {nom: r.nom, lat: r.latitude, lng: r.longitude, url: path('app_ruche_interventions', {id: r.id})})|json_encode|e('html_attr') }}">
+    </div>
+    <p class="aide">Astuce : cliquez sur une ruche pour voir ses interventions, ou sur un endroit vide de la carte pour y ajouter une ruche.</p>
 
+    {# Liste des ruches (affichée aussi, comme demandé si la carte ne marche pas) #}
     {% if ruches is empty %}
-        <p>Vous n'avez pas encore de ruche.</p>
+        <div class="vide">
+            <img src="{{ asset('images/ruche-fleurs.jpg') }}" alt="Ruche au milieu des fleurs">
+            <p>Vous n'avez pas encore de ruche.<br>Cliquez sur la carte ou sur « + Ajouter une ruche » pour commencer.</p>
+        </div>
     {% else %}
         <table>
             <thead>
                 <tr>
+                    <th></th>
                     <th>Nom</th>
                     <th>Latitude</th>
                     <th>Longitude</th>
+                    <th></th>
                 </tr>
             </thead>
             <tbody>
                 {% for ruche in ruches %}
                     <tr>
+                        {# Icône de suppression devant chaque ligne (sujet 8.5) #}
+                        <td>
+                            <form method="post" action="{{ path('app_ruche_supprimer', {id: ruche.id}) }}"
+                                  class="form-supprimer" data-nom="{{ ruche.nom }}" data-turbo="false">
+                                <input type="hidden" name="_token" value="{{ csrf_token('supprimer' ~ ruche.id) }}">
+                                <button type="submit" class="bouton-icone" title="Supprimer la ruche">🗑</button>
+                            </form>
+                        </td>
                         <td>{{ ruche.nom }}</td>
                         <td>{{ ruche.latitude }}</td>
                         <td>{{ ruche.longitude }}</td>
+                        <td>
+                            <button type="button" class="secondaire ouvrir-ruche"
+                                    data-url="{{ path('app_ruche_interventions', {id: ruche.id}) }}">Interventions</button>
+                        </td>
                     </tr>
                 {% endfor %}
             </tbody>
         </table>
     {% endif %}
 </main>
+
+{# Boîte de dialogue d'ajout (sujet 8.2) : <dialog> est un élément HTML natif #}
+<dialog id="dialogue-ruche" {% if ouvrir_dialogue %}data-ouvrir="1"{% endif %}>
+    <img class="photo-dialogue" src="{{ asset('images/ruche-fleurs.jpg') }}" alt="">
+    <h2>Nouvelle ruche</h2>
+    {{ form_start(form, {attr: {'data-turbo': 'false', novalidate: 'novalidate'}}) }}
+        {{ form_row(form.nom) }}
+        {{ form_row(form.latitude) }}
+        {{ form_row(form.longitude) }}
+        <div class="boutons">
+            <button type="button" id="bouton-fermer" class="secondaire">Fermer</button>
+            <button type="submit">Enregistrer</button>
+        </div>
+    {{ form_end(form) }}
+</dialog>
+
+{# Boîte de dialogue d'une ruche : son contenu est chargé depuis le serveur (sujet 8.3) #}
+<dialog id="dialogue-interventions" class="grand"></dialog>
+
+<script>
+    const dialogue = document.getElementById('dialogue-ruche');
+    const champLat = document.getElementById('{{ form.latitude.vars.id }}');
+    const champLng = document.getElementById('{{ form.longitude.vars.id }}');
+
+    // Ouvrir / fermer la boîte de dialogue
+    document.getElementById('bouton-ajouter').addEventListener('click', () => dialogue.showModal());
+    document.getElementById('bouton-fermer').addEventListener('click', () => dialogue.close());
+    if (dialogue.dataset.ouvrir) {
+        dialogue.showModal(); // le formulaire envoyé avait des erreurs : on le réaffiche
+    }
+
+    // Création de la carte, centrée sur la France par défaut
+    const divCarte = document.getElementById('carte');
+    const carte = L.map(divCarte).setView([46.6, 2.4], 6);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(carte);
+
+    // Un marqueur par ruche
+    const ruches = JSON.parse(divCarte.dataset.ruches);
+    const positions = [];
+    for (const ruche of ruches) {
+        const popup = document.createElement('strong');
+        popup.textContent = ruche.nom; // textContent : le nom est affiché comme du texte, jamais exécuté
+        L.marker([ruche.lat, ruche.lng])
+            .addTo(carte)
+            .bindTooltip(popup)                          // nom au survol
+            .on('click', () => ouvrirRuche(ruche.url));  // clic = interventions
+        positions.push([ruche.lat, ruche.lng]);
+    }
+    // Zoom automatique pour voir toutes les ruches
+    if (positions.length > 0) {
+        carte.fitBounds(positions, { padding: [40, 40], maxZoom: 14 });
+    }
+
+    // ===== Boîte de dialogue d'une ruche : interventions (8.3 et 8.4) =====
+    const dialogueInterventions = document.getElementById('dialogue-interventions');
+
+    // Charge le contenu (HTML) depuis le serveur et l'affiche dans la boîte de dialogue
+    async function chargerDialogue(url, options = {}) {
+        try {
+            const reponse = await fetch(url, options);
+            dialogueInterventions.innerHTML = await reponse.text();
+        } catch (e) {
+            dialogueInterventions.innerHTML = '<p class="erreur">Erreur de connexion au serveur.</p>'
+                + '<button type="button" data-action="fermer">Fermer</button>';
+        }
+        if (!dialogueInterventions.open) {
+            dialogueInterventions.showModal();
+        }
+    }
+
+    function ouvrirRuche(url) {
+        chargerDialogue(url);
+    }
+
+    // Boutons « Interventions » du tableau
+    document.querySelectorAll('.ouvrir-ruche').forEach((bouton) => {
+        bouton.addEventListener('click', () => ouvrirRuche(bouton.dataset.url));
+    });
+
+    // Un seul écouteur pour tous les boutons de la boîte (son contenu change à chaque chargement)
+    dialogueInterventions.addEventListener('click', (e) => {
+        const bouton = e.target.closest('button');
+        if (!bouton) return;
+        const form = dialogueInterventions.querySelector('.nouvelle-intervention');
+        const urlListe = dialogueInterventions.querySelector('[data-url-liste]')?.dataset.urlListe;
+
+        if (bouton.dataset.action === 'fermer') {
+            dialogueInterventions.close();
+        } else if (bouton.dataset.action === 'ajouter') {
+            form.hidden = false;                  // la zone de saisie apparaît en haut
+            form.querySelector('textarea').focus();
+        } else if (bouton.dataset.action === 'annuler') {
+            form.reset();                         // on vide le champ, rien n'est enregistré
+            form.hidden = true;
+        } else if (bouton.dataset.page && urlListe) {
+            chargerDialogue(urlListe + '?page=' + encodeURIComponent(bouton.dataset.page));
+        }
+    });
+
+    // Enregistrement d'une intervention : envoi du formulaire en POST sans recharger la page
+    dialogueInterventions.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const form = e.target;
+        chargerDialogue(form.action, { method: 'POST', body: new FormData(form) });
+    });
+
+    // ===== Suppression d'une ruche avec confirmation (8.5) =====
+    document.querySelectorAll('.form-supprimer').forEach((form) => {
+        form.addEventListener('submit', (e) => {
+            const message = 'Supprimer la ruche « ' + form.dataset.nom
+                + ' » ? Toutes ses interventions et récoltes seront aussi supprimées.';
+            if (!confirm(message)) {
+                e.preventDefault(); // l'utilisateur a cliqué sur « Annuler »
+            }
+        });
+    });
+
+    // Clic sur la carte : ouvre le formulaire avec la position déjà remplie
+    carte.on('click', (e) => {
+        champLat.value = e.latlng.lat.toFixed(6);
+        champLng.value = e.latlng.lng.toFixed(6);
+        dialogue.showModal();
+    });
+</script>
 {% endblock %}

@@ -15,7 +15,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 /**
  * Crée un compte apiculteur depuis le terminal :
- *   php bin/console app:create-apiculteur email@exemple.fr
+ *   php bin/console app:create-apiculteur email@exemple.fr Prénom Nom
  * Le mot de passe est demandé sans être affiché, puis haché avant d'être enregistré.
  */
 #[AsCommand(name: 'app:create-apiculteur', description: 'Crée un compte apiculteur')]
@@ -31,7 +31,10 @@ class CreateApiculteurCommand extends Command
 
     protected function configure(): void
     {
-        $this->addArgument('email', InputArgument::REQUIRED, "Email de l'apiculteur");
+        $this
+            ->addArgument('email', InputArgument::REQUIRED, "Email de l'apiculteur")
+            ->addArgument('prenom', InputArgument::REQUIRED, "Prénom de l'apiculteur")
+            ->addArgument('nom', InputArgument::REQUIRED, "Nom de l'apiculteur");
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -61,13 +64,15 @@ class CreateApiculteurCommand extends Command
 
         $apiculteur = new Apiculteur();
         $apiculteur->setEmail($email);
+        $apiculteur->setPrenom(trim((string) $input->getArgument('prenom')));
+        $apiculteur->setNom(trim((string) $input->getArgument('nom')));
         // On n'enregistre JAMAIS le mot de passe en clair : on enregistre son hachage
         $apiculteur->setPassword($this->passwordHasher->hashPassword($apiculteur, $motDePasse));
 
         $this->entityManager->persist($apiculteur);
         $this->entityManager->flush();
 
-        $io->success(sprintf('Apiculteur %s créé.', $email));
+        $io->success(sprintf('Apiculteur %s (%s) créé.', $apiculteur->getNomComplet(), $email));
 
         return Command::SUCCESS;
     }
