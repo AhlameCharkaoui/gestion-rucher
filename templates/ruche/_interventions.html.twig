@@ -1,8 +1,8 @@
 {# Contenu de la boîte de dialogue d'une ruche (sujet 8.3).
    Le « _ » au début du nom = ce n'est pas une page complète, juste un morceau. #}
 <div class="entete-dialogue">
-    {# En haut à gauche : bouton « production » (les récoltes, sujet 8.6, à venir) #}
-    <button type="button" class="secondaire" disabled title="Disponible à la prochaine étape">📊 Production</button>
+    {# En haut à gauche : bouton « production » (les récoltes, sujet 8.6) #}
+    <button type="button" class="secondaire" data-url="{{ path('app_ruche_production', {id: ruche.id}) }}">📊 Production</button>
     <h2>{{ ruche.nom }}</h2>
     {# En haut à droite : fermer #}
     <button type="button" class="bouton-fermer" data-action="fermer" aria-label="Fermer">✕</button>

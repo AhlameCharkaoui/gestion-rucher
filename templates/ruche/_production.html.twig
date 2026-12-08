@@ -1,0 +1,33 @@
+{# Contenu de la boîte « Production » d'une ruche (sujet 8.6) #}
+<div class="entete-dialogue">
+    {# En haut à gauche : icône fermer #}
+    <button type="button" class="bouton-fermer" data-action="fermer" aria-label="Fermer">✕</button>
+    <h2>Production · {{ ruche.nom }}</h2>
+    {# Retour à la liste des interventions #}
+    <button type="button" class="secondaire" data-url="{{ path('app_ruche_interventions', {id: ruche.id}) }}">Interventions</button>
+</div>
+
+{# Graphique Mois / grammes : un simple graphique en barres en HTML + CSS.
+   La hauteur de chaque barre = son poids / le poids du meilleur mois × 100 %. #}
+{% set maximum = max(mois|map(m => m.grammes)|merge([1])) %}
+<p class="aide">Récoltes des 12 derniers mois (en grammes)</p>
+<div class="graphique">
+    {% for m in mois %}
+        <div class="colonne" title="{{ m.label }} : {{ m.grammes }} g">
+            <span class="valeur">{{ m.grammes > 0 ? m.grammes : '' }}</span>
+            <div class="barre-graphique" style="height: {{ (m.grammes / maximum * 100)|round }}%"></div>
+            <span class="mois">{{ m.label }}</span>
+        </div>
+    {% endfor %}
+</div>
+
+{# Formulaire : datepicker + poids #}
+{{ form_start(form, {attr: {class: 'form-recolte', novalidate: 'novalidate'}}) }}
+    {{ form_row(form.date) }}
+    {{ form_row(form.poids) }}
+    {# En dessous : bouton « add », et à côté le total en kg #}
+    <div class="ligne-total">
+        <button type="submit">+ Ajouter</button>
+        <span class="total">Total : <strong>{{ totalKg|number_format(2, ',', ' ') }} kg</strong></span>
+    </div>
+{{ form_end(form) }}

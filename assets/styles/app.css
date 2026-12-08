@@ -366,3 +366,67 @@ button:disabled {
 td form {
     margin: 0;
 }
+
+/* ===== Boîte « Production » : graphique des récoltes (8.6) ===== */
+.graphique {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 200px;
+    padding: 0.5rem;
+    background: var(--creme);
+    border-radius: 8px;
+}
+
+.colonne {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.barre-graphique {
+    width: 100%;
+    min-height: 2px;
+    background: linear-gradient(var(--miel), var(--miel-fonce));
+    border-radius: 4px 4px 0 0;
+}
+
+.colonne .valeur {
+    font-size: 0.65rem;
+    color: var(--gris);
+}
+
+.colonne .mois {
+    font-size: 0.7rem;
+    margin-top: 0.25rem;
+    color: var(--gris);
+}
+
+.form-recolte {
+    margin-top: 1rem;
+}
+
+.form-recolte > div {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0.75rem;
+}
+
+.form-recolte ul {
+    color: var(--rouge);
+    margin: 0.25rem 0;
+    padding-left: 1rem;
+}
+
+.ligne-total {
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.total {
+    font-size: 1.1rem;
+}

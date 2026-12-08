@@ -188,12 +188,14 @@
         } else if (bouton.dataset.action === 'annuler') {
             form.reset();                         // on vide le champ, rien n'est enregistré
             form.hidden = true;
+        } else if (bouton.dataset.url) {
+            chargerDialogue(bouton.dataset.url);  // ex : bouton « Production » ou « Interventions »
         } else if (bouton.dataset.page && urlListe) {
             chargerDialogue(urlListe + '?page=' + encodeURIComponent(bouton.dataset.page));
         }
     });
 
-    // Enregistrement d'une intervention : envoi du formulaire en POST sans recharger la page
+    // Envoi d'un formulaire de la boîte (intervention ou récolte) en POST, sans recharger la page
     dialogueInterventions.addEventListener('submit', (e) => {
         e.preventDefault();
         const form = e.target;

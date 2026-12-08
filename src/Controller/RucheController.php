@@ -4,7 +4,9 @@ namespace App\Controller;
 
 use App\Entity\Apiculteur;
 use App\Entity\Intervention;
+use App\Entity\Recolte;
 use App\Entity\Ruche;
+use App\Form\RecolteType;
 use App\Repository\InterventionRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -16,7 +18,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
  * Actions sur UNE ruche : consulter ses interventions (8.3), en ajouter (8.4),
- * la supprimer (8.5).
+ * la supprimer (8.5), voir et ajouter ses récoltes (8.6).
  */
 #[IsGranted('ROLE_USER')]
 #[Route('/apiculteur/ruche/{id}', requirements: ['id' => '\d+'])]
@@ -100,6 +102,84 @@ class RucheController extends AbstractController
         $this->addFlash('succes', sprintf('La ruche « %s » a été supprimée.', $nom));
 
         return $this->redirectToRoute('app_apiculteur');
+    }
+
+    /**
+     * Boîte « Production » (sujet 8.6) : graphique des récoltes par mois,
+     * formulaire d'ajout et total en kg.
+     * GET = afficher ; POST = enregistrer une récolte puis réafficher.
+     */
+    #[Route('/production', name: 'app_ruche_production', methods: ['GET', 'POST'])]
+    public function production(
+        #[MapEntity(id: 'id')] Ruche $ruche,
+        Request $request,
+        EntityManagerInterface $entityManager,
+    ): Response {
+        $this->verifierProprietaire($ruche);
+
+        $recolte = new Recolte();
+        $recolte->setDate(new \DateTimeImmutable('today')); // date du jour proposée par défaut
+        $form = $this->createForm(RecolteType::class, $recolte, [
+            'action' => $this->generateUrl('app_ruche_production', ['id' => $ruche->getId()]),
+        ]);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $ruche->addRecolte($recolte);
+            $entityManager->persist($recolte);
+            $entityManager->flush();
+
+            // Formulaire vide pour la récolte suivante
+            $recolte = new Recolte();
+            $recolte->setDate(new \DateTimeImmutable('today'));
+            $form = $this->createForm(RecolteType::class, $recolte, [
+                'action' => $this->generateUrl('app_ruche_production', ['id' => $ruche->getId()]),
+            ]);
+        }
+
+        // Total de toutes les récoltes, en grammes
+        $totalGrammes = 0;
+        foreach ($ruche->getRecoltes() as $r) {
+            $totalGrammes += $r->getPoids();
+        }
+
+        return $this->render('ruche/_production.html.twig', [
+            'ruche' => $ruche,
+            'form' => $form, // si le formulaire a des erreurs, render() renvoie le code 422
+            'mois' => $this->productionParMois($ruche),
+            'totalKg' => $totalGrammes / 1000,
+        ]);
+    }
+
+    /**
+     * Prépare les données du graphique : les 12 derniers mois, avec pour chacun
+     * la somme des récoltes en grammes (0 si rien). On regroupe en PHP avec la clé
+     * « année-mois » (ex : « 2026-06 »).
+     *
+     * @return list<array{label: string, grammes: int}>
+     */
+    private function productionParMois(Ruche $ruche): array
+    {
+        $parMois = [];
+        $debut = new \DateTimeImmutable('first day of this month');
+        for ($i = 11; $i >= 0; --$i) {
+            $parMois[$debut->modify("-$i months")->format('Y-m')] = 0;
+        }
+
+        foreach ($ruche->getRecoltes() as $recolte) {
+            $cle = $recolte->getDate()->format('Y-m');
+            if (isset($parMois[$cle])) {
+                $parMois[$cle] += $recolte->getPoids();
+            }
+        }
+
+        $resultat = [];
+        foreach ($parMois as $cle => $grammes) {
+            [$annee, $numMois] = explode('-', $cle);
+            $resultat[] = ['label' => $numMois.'/'.substr($annee, 2), 'grammes' => $grammes];
+        }
+
+        return $resultat;
     }
 
     /**
